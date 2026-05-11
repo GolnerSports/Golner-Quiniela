@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLNER — Quiniela Mundial 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --green:#6EE000; --black:#080808;
+    --surface:#111111; --surface2:#181818;
+    --white:#F0F0F0; --gray:#888; --border:rgba(255,255,255,0.08);
+  }
+  html { scroll-behavior:smooth; }
+  body { background:var(--black); color:var(--white); font-family:'Barlow',sans-serif; overflow-x:hidden; }
+
+  /* TICKER */
+  .ticker { background:var(--green); overflow:hidden; white-space:nowrap; padding:9px 0; }
+  .ticker-track { display:inline-block; animation:ticker 24s linear infinite; }
+  .ticker-item { display:inline-block; font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#080808; margin:0 2rem; }
+  .tdot { color:rgba(0,0,0,0.35); margin-right:4px; }
+  @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* HEADER */
+  .site-header { text-align:center; padding:2.5rem 1.5rem 2rem; position:relative; overflow:hidden; border-bottom:1px solid var(--border); }
+  .site-header::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 100% at 50% 0%,rgba(110,224,0,0.07),transparent 70%); pointer-events:none; }
+  .logo-text { font-family:'Bebas Neue',sans-serif; font-size:clamp(58px,13vw,100px); line-height:1; letter-spacing:4px; }
+  .logo-text .w { color:var(--white); }
+  .logo-text .g { color:var(--green); }
+  .logo-sub { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:600; letter-spacing:5px; color:var(--gray); text-transform:uppercase; margin-top:4px; }
+  .week-pill { display:inline-block; margin-top:1rem; background:transparent; border:1px solid rgba(110,224,0,0.4); color:var(--green); font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:3px; text-transform:uppercase; padding:7px 20px; border-radius:100px; }
+
+  /* BLOCKS */
+  .block { max-width:860px; margin:0 auto; padding:2.2rem 1.5rem; }
+  .sec-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:4px; color:var(--green); text-transform:uppercase; margin-bottom:.6rem; display:flex; align-items:center; gap:8px; }
+  .sec-label::after { content:''; flex:1; height:1px; background:rgba(110,224,0,0.2); }
+  .sec-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(26px,5vw,46px); line-height:1; margin-bottom:1.4rem; }
+  hr.div { border:none; border-top:1px solid var(--border); margin:0; }
+
+  /* REGISTRO */
+  .reg-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .field-group { display:flex; flex-direction:column; gap:5px; }
+  .field-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:3px; color:var(--gray); text-transform:uppercase; }
+  .field-input { background:var(--surface2); border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:13px 15px; color:var(--white); font-family:'Barlow',sans-serif; font-size:15px; outline:none; transition:border-color .2s; width:100%; }
+  .field-input:focus { border-color:var(--green); }
+  .field-input::placeholder { color:rgba(255,255,255,0.2); }
+  .field-input.err { border-color:rgba(220,50,50,0.6) !important; background:rgba(220,50,50,0.06); }
+  @media(max-width:540px){ .reg-grid{ grid-template-columns:1fr; } }
+
+  /* RULES */
+  .rules-box { background:var(--surface); border:1px solid rgba(110,224,0,0.2); border-radius:8px; padding:1.4rem 1.5rem; }
+  .rules-pts-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.2rem; }
+  .rule-card { background:var(--surface2); border-radius:6px; padding:1rem 1.2rem; display:flex; align-items:center; gap:12px; }
+  .rule-icon { font-size:26px; flex-shrink:0; }
+  .rule-num { font-family:'Bebas Neue',sans-serif; font-size:38px; color:var(--green); line-height:1; }
+  .rule-num-lbl { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:2px; color:var(--gray); text-transform:uppercase; }
+  .rule-desc { font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:600; color:var(--white); line-height:1.4; }
+  .rules-text { font-size:14px; color:var(--gray); line-height:1.75; }
+  .rules-text strong { color:var(--white); }
+  @media(max-width:480px){ .rules-pts-row{ grid-template-columns:1fr; } }
+
+  /* GROUPS */
+  .gtabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:1.2rem; }
+  .gtab { background:var(--surface2); border:1px solid var(--border); border-radius:4px; padding:6px 13px; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:1px; color:var(--gray); cursor:pointer; transition:all .15s; text-transform:uppercase; }
+  .gtab:hover { border-color:rgba(110,224,0,0.3); color:var(--white); }
+  .gtab.on { background:rgba(110,224,0,0.1); border-color:var(--green); color:var(--green); }
+  .gpanel { display:none; }
+  .gpanel.on { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:8px; }
+  .gcard { background:var(--surface2); border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .gcard-hd { background:rgba(110,224,0,0.09); border-bottom:1px solid rgba(110,224,0,0.18); padding:7px 13px; font-family:'Bebas Neue',sans-serif; font-size:15px; letter-spacing:2px; color:var(--green); }
+  .gteam { display:flex; align-items:center; gap:9px; padding:8px 13px; border-bottom:1px solid rgba(255,255,255,0.04); }
+  .gteam:last-child { border-bottom:none; }
+  .gflag { font-size:19px; line-height:1; flex-shrink:0; }
+  .gname { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; letter-spacing:.4px; color:var(--white); }
+
+  /* PROGRESS */
+  .prog-wrap { background:var(--surface); border-radius:7px; padding:.9rem 1.3rem; margin-bottom:1.3rem; }
+  .prog-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+  .prog-lbl { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:3px; color:var(--gray); text-transform:uppercase; }
+  .prog-num { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--green); }
+  .prog-bar { height:5px; background:rgba(255,255,255,0.07); border-radius:100px; overflow:hidden; }
+  .prog-fill { height:100%; background:var(--green); border-radius:100px; transition:width .35s ease; width:0%; }
+
+  /* DAY LABELS */
+  .day-lbl { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:4px; color:var(--green); text-transform:uppercase; padding:10px 0 6px; border-bottom:1px solid rgba(110,224,0,0.14); margin-bottom:8px; margin-top:1.8rem; display:flex; align-items:center; gap:7px; }
+  .day-lbl:first-of-type { margin-top:0; }
+
+  /* MATCH CARD */
+  .mc { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:.9rem 1.1rem; margin-bottom:6px; transition:border-color .2s, background .2s; }
+  .mc:hover { border-color:rgba(110,224,0,0.2); background:var(--surface2); }
+  .mc.picked { border-color:rgba(110,224,0,0.32); }
+  .mc-top { display:flex; align-items:center; gap:8px; }
+  .mc-team { flex:1; display:flex; align-items:center; gap:7px; font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; letter-spacing:.4px; }
+  .mc-team.away { justify-content:flex-end; }
+  .mc-flag { font-size:20px; line-height:1; flex-shrink:0; }
+  .mc-mid { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:96px; flex-shrink:0; }
+  .mc-btns { display:flex; gap:3px; }
+  .mbtn { width:29px; height:29px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:3px; font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; color:var(--gray); cursor:pointer; transition:all .13s; display:flex; align-items:center; justify-content:center; user-select:none; }
+  .mbtn:hover { background:rgba(110,224,0,0.1); border-color:rgba(110,224,0,0.3); color:var(--white); }
+  .mbtn.on { background:var(--green); border-color:var(--green); color:#080808; }
+  .mc-info { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:1.5px; color:rgba(255,255,255,0.28); text-transform:uppercase; }
+
+  /* SCORE */
+  .mc-score { display:flex; align-items:center; gap:8px; margin-top:9px; padding-top:9px; border-top:1px solid rgba(255,255,255,0.05); flex-wrap:wrap; }
+  .sc-lbl { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:2px; color:rgba(110,224,0,0.55); text-transform:uppercase; font-weight:700; flex-shrink:0; }
+  .sc-inputs { display:flex; align-items:center; gap:7px; }
+  .sc-field { width:48px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:6px 8px; color:var(--white); font-family:'Bebas Neue',sans-serif; font-size:20px; text-align:center; outline:none; transition:border-color .2s; }
+  .sc-field:focus { border-color:var(--green); }
+  .sc-dash { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--gray); }
+  .sc-hint { font-family:'Barlow Condensed',sans-serif; font-size:11px; color:rgba(255,255,255,0.18); letter-spacing:1px; }
+  .sc-field::-webkit-outer-spin-button,.sc-field::-webkit-inner-spin-button{-webkit-appearance:none;}
+  .sc-field[type=number]{-moz-appearance:textfield;}
+
+  @media(max-width:520px){
+    .mc-team{font-size:13px;} .mc-flag{font-size:17px;} .mc-mid{min-width:80px;}
+    .sc-field{width:42px;font-size:18px;}
+  }
+
+  /* PRIZES */
+  .prizes-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; }
+  .pcard { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1.4rem; text-align:center; position:relative; overflow:hidden; transition:border-color .2s,transform .2s; }
+  .pcard:hover { transform:translateY(-3px); border-color:rgba(110,224,0,0.22); }
+  .pcard.feat { border-color:var(--green); background:linear-gradient(160deg,rgba(110,224,0,0.07),transparent 60%); padding-top:3rem; }
+  .pcard.feat::before { content:'🥇 PRIMER LUGAR'; position:absolute; top:0; left:0; right:0; background:var(--green); color:#080808; font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:5px; text-align:center; }
+  .p-emoji { font-size:38px; display:block; margin-bottom:9px; line-height:1; }
+  .p-place { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:3px; color:var(--green); text-transform:uppercase; margin-bottom:5px; }
+  .p-title { font-family:'Bebas Neue',sans-serif; font-size:26px; line-height:1.1; color:var(--white); margin-bottom:6px; }
+  .p-sub { font-size:13px; color:var(--gray); line-height:1.5; }
+
+  /* WA BUTTON */
+  .wa-wrap { text-align:center; padding:2.5rem 1.5rem 3.5rem; }
+  .wa-btn { display:inline-flex; align-items:center; gap:13px; background:#25D366; color:#fff; font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:17px 38px; border-radius:6px; border:none; cursor:pointer; transition:background .2s,transform .15s; }
+  .wa-btn:hover { background:#1ebe5a; transform:translateY(-2px); }
+  .wa-note { margin-top:9px; font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:1.5px; color:var(--gray); text-transform:uppercase; }
+
+  /* FOOTER */
+  footer { background:#060606; border-top:1px solid rgba(255,255,255,0.05); padding:2.2rem 1.5rem; text-align:center; }
+  .f-logo { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:4px; }
+  .f-logo .w{color:var(--white);} .f-logo .g{color:var(--green);}
+  .f-copy { font-size:12px; color:rgba(255,255,255,0.15); margin-top:6px; }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1e1e1e; border:1px solid rgba(110,224,0,0.3); color:var(--white); font-family:'Barlow Condensed',sans-serif; font-size:14px; letter-spacing:1px; padding:13px 26px; border-radius:6px; z-index:999; opacity:0; transition:opacity .3s; pointer-events:none; text-align:center; max-width:90vw; }
+  .toast.show{opacity:1;}
+  @keyframes deadlinePulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.6);}}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item"><span class="tdot">●</span>Mundial 2026</span>
+    <span class="ticker-item"><span class="tdot">●</span>Semana 1 · 11–17 Junio</span>
+    <span class="ticker-item"><span class="tdot">●</span>24 Partidos</span>
+    <span class="ticker-item"><span class="tdot">●</span>Predicciones · Rankings · Premios</span>
+    <span class="ticker-item"><span class="tdot">●</span>México vs Sudáfrica · Inaugural CDMX</span>
+    <span class="ticker-item"><span class="tdot">●</span>48 Equipos · 12 Grupos</span>
+    <span class="ticker-item"><span class="tdot">●</span>Mundial 2026</span>
+    <span class="ticker-item"><span class="tdot">●</span>Semana 1 · 11–17 Junio</span>
+    <span class="ticker-item"><span class="tdot">●</span>24 Partidos</span>
+    <span class="ticker-item"><span class="tdot">●</span>Predicciones · Rankings · Premios</span>
+    <span class="ticker-item"><span class="tdot">●</span>México vs Sudáfrica · Inaugural CDMX</span>
+    <span class="ticker-item"><span class="tdot">●</span>48 Equipos · 12 Grupos</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo-text"><span class="w">GOL</span><span class="g">NER</span></div>
+  <div class="logo-sub">Predicciones · Rankings · Premios</div>
+  <div class="week-pill">⚡ Semana 1 — Mundial 2026 · 11–17 Junio · 24 partidos</div>
+  <div style="display:inline-flex;align-items:center;gap:8px;margin-top:1rem;background:rgba(220,50,50,0.1);border:1px solid rgba(220,50,50,0.35);border-radius:100px;padding:8px 22px;">
+    <span style="width:7px;height:7px;border-radius:50%;background:rgba(255,80,80,0.9);animation:deadlinePulse 1.3s ease-in-out infinite;flex-shrink:0;"></span>
+    <span style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;color:rgba(255,110,110,0.95);text-transform:uppercase;">Fecha límite de entrega: 10 de Junio 2026</span>
+  </div>
+</header>
+
+<!-- 1. REGISTRO -->
+<div class="block">
+  <div class="sec-label">Registro del participante</div>
+  <div class="reg-grid">
+    <div class="field-group">
+      <label class="field-label" for="fnombre">Nombre(s)</label>
+      <input class="field-input" type="text" id="fnombre" placeholder="Tu nombre" autocomplete="given-name">
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="fapellido">Apellido(s)</label>
+      <input class="field-input" type="text" id="fapellido" placeholder="Tu apellido" autocomplete="family-name">
+    </div>
+  </div>
+  <div class="reg-grid" style="margin-top:1rem">
+    <div class="field-group">
+      <label class="field-label" for="ftel">Número de teléfono</label>
+      <input class="field-input" type="tel" id="ftel" placeholder="55 1234 5678" autocomplete="tel">
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="fid" style="display:flex;align-items:center;gap:6px;">
+        <span style="background:var(--green);color:#080808;font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:1.5px;padding:2px 7px;border-radius:2px;flex-shrink:0;">ID</span>
+        ID Golner Personal
+      </label>
+      <input class="field-input" type="text" id="fid" placeholder="Tu ID Golner" style="border-color:rgba(110,224,0,0.25);">
+    </div>
+  </div>
+</div>
+
+<hr class="div">
+
+<!-- 2. REGLAS -->
+<div class="block">
+  <div class="sec-label">Reglas del juego</div>
+  <div class="rules-box">
+    <div class="rules-pts-row">
+      <div class="rule-card">
+        <span class="rule-icon">⚽</span>
+        <div>
+          <div class="rule-num">3</div>
+          <div class="rule-num-lbl">puntos</div>
+          <div class="rule-desc">Partido acertado<br>(ganador o empate)</div>
+        </div>
+      </div>
+      <div class="rule-card">
+        <span class="rule-icon">🎯</span>
+        <div>
+          <div class="rule-num">5</div>
+          <div class="rule-num-lbl">puntos</div>
+          <div class="rule-desc">Resultado correcto<br>(marcador exacto)</div>
+        </div>
+      </div>
+    </div>
+    <div class="rules-text">
+      <strong>Fase de grupos (72 partidos):</strong> Los participantes con más puntos al finalizar pasan a los <strong>Dieciseisavos de final</strong>.<br>
+      Después los mejores avanzan a <strong>Cuartos</strong>, luego <strong>Semifinal</strong> y finalmente la <strong>Gran Final</strong>.<br>
+      El participante que acumule más puntos en total se lleva el <strong style="color:var(--green)">Primer Lugar 🏆</strong>
+    </div>
+  </div>
+</div>
+
+<hr class="div">
+
+<!-- 3. GRUPOS -->
+<div class="block">
+  <div class="sec-label">Grupos del mundial 2026</div>
+  <div class="sec-title">48 Equipos · 12 Grupos</div>
+
+  <div class="gtabs" id="gtabs">
+    <div class="gtab on" data-g="A">Grupo A</div>
+    <div class="gtab" data-g="B">Grupo B</div>
+    <div class="gtab" data-g="C">Grupo C</div>
+    <div class="gtab" data-g="D">Grupo D</div>
+    <div class="gtab" data-g="E">Grupo E</div>
+    <div class="gtab" data-g="F">Grupo F</div>
+    <div class="gtab" data-g="G">Grupo G</div>
+    <div class="gtab" data-g="H">Grupo H</div>
+    <div class="gtab" data-g="I">Grupo I</div>
+    <div class="gtab" data-g="J">Grupo J</div>
+    <div class="gtab" data-g="K">Grupo K</div>
+    <div class="gtab" data-g="L">Grupo L</div>
+  </div>
+
+  <div id="gpanels">
+    <div class="gpanel on" data-p="A"><div class="gcard"><div class="gcard-hd">Grupo A</div>
+      <div class="gteam"><span class="gflag">🇲🇽</span><span class="gname">México</span></div>
+      <div class="gteam"><span class="gflag">🇿🇦</span><span class="gname">Sudáfrica</span></div>
+      <div class="gteam"><span class="gflag">🇰🇷</span><span class="gname">Corea</span></div>
+      <div class="gteam"><span class="gflag">🇨🇿</span><span class="gname">Chequia</span></div>
+    </div></div>
+    <div class="gpanel" data-p="B"><div class="gcard"><div class="gcard-hd">Grupo B</div>
+      <div class="gteam"><span class="gflag">🇨🇦</span><span class="gname">Canadá</span></div>
+      <div class="gteam"><span class="gflag">🇧🇦</span><span class="gname">Bosnia</span></div>
+      <div class="gteam"><span class="gflag">🇶🇦</span><span class="gname">Qatar</span></div>
+      <div class="gteam"><span class="gflag">🇨🇭</span><span class="gname">Suiza</span></div>
+    </div></div>
+    <div class="gpanel" data-p="C"><div class="gcard"><div class="gcard-hd">Grupo C</div>
+      <div class="gteam"><span class="gflag">🇧🇷</span><span class="gname">Brasil</span></div>
+      <div class="gteam"><span class="gflag">🇲🇦</span><span class="gname">Marruecos</span></div>
+      <div class="gteam"><span class="gflag">🇭🇹</span><span class="gname">Haití</span></div>
+      <div class="gteam"><span class="gflag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span><span class="gname">Escocia</span></div>
+    </div></div>
+    <div class="gpanel" data-p="D"><div class="gcard"><div class="gcard-hd">Grupo D</div>
+      <div class="gteam"><span class="gflag">🇺🇸</span><span class="gname">EE.UU.</span></div>
+      <div class="gteam"><span class="gflag">🇵🇾</span><span class="gname">Paraguay</span></div>
+      <div class="gteam"><span class="gflag">🇦🇺</span><span class="gname">Australia</span></div>
+      <div class="gteam"><span class="gflag">🇹🇷</span><span class="gname">Turquía</span></div>
+    </div></div>
+    <div class="gpanel" data-p="E"><div class="gcard"><div class="gcard-hd">Grupo E</div>
+      <div class="gteam"><span class="gflag">🇩🇪</span><span class="gname">Alemania</span></div>
+      <div class="gteam"><span class="gflag">🇨🇼</span><span class="gname">Curazao</span></div>
+      <div class="gteam"><span class="gflag">🇨🇮</span><span class="gname">C. de Marfil</span></div>
+      <div class="gteam"><span class="gflag">🇪🇨</span><span class="gname">Ecuador</span></div>
+    </div></div>
+    <div class="gpanel" data-p="F"><div class="gcard"><div class="gcard-hd">Grupo F</div>
+      <div class="gteam"><span class="gflag">🇳🇱</span><span class="gname">Países Bajos</span></div>
+      <div class="gteam"><span class="gflag">🇯🇵</span><span class="gname">Japón</span></div>
+      <div class="gteam"><span class="gflag">🇸🇪</span><span class="gname">Suecia</span></div>
+      <div class="gteam"><span class="gflag">🇹🇳</span><span class="gname">Túnez</span></div>
+    </div></div>
+    <div class="gpanel" data-p="G"><div class="gcard"><div class="gcard-hd">Grupo G</div>
+      <div class="gteam"><span class="gflag">🇧🇪</span><span class="gname">Bélgica</span></div>
+      <div class="gteam"><span class="gflag">🇪🇬</span><span class="gname">Egipto</span></div>
+      <div class="gteam"><span class="gflag">🇮🇷</span><span class="gname">Irán</span></div>
+      <div class="gteam"><span class="gflag">🇳🇿</span><span class="gname">N. Zelanda</span></div>
+    </div></div>
+    <div class="gpanel" data-p="H"><div class="gcard"><div class="gcard-hd">Grupo H</div>
+      <div class="gteam"><span class="gflag">🇪🇸</span><span class="gname">España</span></div>
+      <div class="gteam"><span class="gflag">🇨🇻</span><span class="gname">Cabo Verde</span></div>
+      <div class="gteam"><span class="gflag">🇸🇦</span><span class="gname">Arabia S.</span></div>
+      <div class="gteam"><span class="gflag">🇺🇾</span><span class="gname">Uruguay</span></div>
+    </div></div>
+    <div class="gpanel" data-p="I"><div class="gcard"><div class="gcard-hd">Grupo I</div>
+      <div class="gteam"><span class="gflag">🇫🇷</span><span class="gname">Francia</span></div>
+      <div class="gteam"><span class="gflag">🇸🇳</span><span class="gname">Senegal</span></div>
+      <div class="gteam"><span class="gflag">🇮🇶</span><span class="gname">Irak</span></div>
+      <div class="gteam"><span class="gflag">🇳🇴</span><span class="gname">Noruega</span></div>
+    </div></div>
+    <div class="gpanel" data-p="J"><div class="gcard"><div class="gcard-hd">Grupo J</div>
+      <div class="gteam"><span class="gflag">🇦🇷</span><span class="gname">Argentina</span></div>
+      <div class="gteam"><span class="gflag">🇩🇿</span><span class="gname">Argelia</span></div>
+      <div class="gteam"><span class="gflag">🇦🇹</span><span class="gname">Austria</span></div>
+      <div class="gteam"><span class="gflag">🇯🇴</span><span class="gname">Jordania</span></div>
+    </div></div>
+    <div class="gpanel" data-p="K"><div class="gcard"><div class="gcard-hd">Grupo K</div>
+      <div class="gteam"><span class="gflag">🇵🇹</span><span class="gname">Portugal</span></div>
+      <div class="gteam"><span class="gflag">🇨🇩</span><span class="gname">RD Congo</span></div>
+      <div class="gteam"><span class="gflag">🇺🇿</span><span class="gname">Uzbekistán</span></div>
+      <div class="gteam"><span class="gflag">🇨🇴</span><span class="gname">Colombia</span></div>
+    </div></div>
+    <div class="gpanel" data-p="L"><div class="gcard"><div class="gcard-hd">Grupo L</div>
+      <div class="gteam"><span class="gflag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span><span class="gname">Inglaterra</span></div>
+      <div class="gteam"><span class="gflag">🇭🇷</span><span class="gname">Croacia</span></div>
+      <div class="gteam"><span class="gflag">🇬🇭</span><span class="gname">Ghana</span></div>
+      <div class="gteam"><span class="gflag">🇵🇦</span><span class="gname">Panamá</span></div>
+    </div></div>
+  </div>
+</div>
+
+<hr class="div">
+
+<!-- 4. QUINIELA -->
+<div class="block">
+  <div class="sec-label">Selecciona tu resultado</div>
+  <div class="sec-title">Semana 1 — Mundial 2026</div>
+
+  <div class="prog-wrap">
+    <div class="prog-row">
+      <span class="prog-lbl">Progreso</span>
+      <span class="prog-num" id="pCount">0 / 21</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="pFill"></div></div>
+  </div>
+
+  <div id="matches">
+
+    <!-- JUE 11 -->
+    <div class="day-lbl">⚽ Jueves 11 Jun 2026</div>
+    <div class="mc" data-id="1"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇲🇽</span>México</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo A · Inaugural · CDMX</div></div>
+      <div class="mc-team away">Sudáfrica<span class="mc-flag">🇿🇦</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="2"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇰🇷</span>Corea del Sur</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo A · Guadalajara</div></div>
+      <div class="mc-team away">Chequia<span class="mc-flag">🇨🇿</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <!-- VIE 12 -->
+    <div class="day-lbl">⚽ Viernes 12 Jun 2026</div>
+    <div class="mc" data-id="3"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇨🇦</span>Canadá</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo B · Toronto</div></div>
+      <div class="mc-team away">Bosnia<span class="mc-flag">🇧🇦</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="4"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇺🇸</span>EE.UU.</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo D · Los Ángeles</div></div>
+      <div class="mc-team away">Paraguay<span class="mc-flag">🇵🇾</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <!-- SÁB 13 -->
+    <div class="day-lbl">⚽ Sábado 13 Jun 2026</div>
+    <div class="mc" data-id="5"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇶🇦</span>Catar</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo B</div></div>
+      <div class="mc-team away">Suiza<span class="mc-flag">🇨🇭</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="6"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇧🇷</span>Brasil</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo C</div></div>
+      <div class="mc-team away">Marruecos<span class="mc-flag">🇲🇦</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="7"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇭🇹</span>Haití</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo C</div></div>
+      <div class="mc-team away">Escocia<span class="mc-flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="8"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇦🇺</span>Australia</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo D</div></div>
+      <div class="mc-team away">Turquía<span class="mc-flag">🇹🇷</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <!-- DOM 14 -->
+    <div class="day-lbl">⚽ Domingo 14 Jun 2026</div>
+    <div class="mc" data-id="9"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇩🇪</span>Alemania</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo E</div></div>
+      <div class="mc-team away">Curazao<span class="mc-flag">🇨🇼</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="10"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇳🇱</span>Países Bajos</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo F</div></div>
+      <div class="mc-team away">Japón<span class="mc-flag">🇯🇵</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="11"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇨🇮</span>Costa de Marfil</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo E</div></div>
+      <div class="mc-team away">Ecuador<span class="mc-flag">🇪🇨</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="12"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇸🇪</span>Suecia</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo F</div></div>
+      <div class="mc-team away">Túnez<span class="mc-flag">🇹🇳</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <!-- LUN 15 -->
+    <div class="day-lbl">⚽ Lunes 15 Jun 2026</div>
+    <div class="mc" data-id="13"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇪🇸</span>España</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo H</div></div>
+      <div class="mc-team away">Cabo Verde<span class="mc-flag">🇨🇻</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="14"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇧🇪</span>Bélgica</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo G</div></div>
+      <div class="mc-team away">Egipto<span class="mc-flag">🇪🇬</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="15"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇸🇦</span>Arabia Saudí</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo H</div></div>
+      <div class="mc-team away">Uruguay<span class="mc-flag">🇺🇾</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="16"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇮🇷</span>Irán</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo G</div></div>
+      <div class="mc-team away">N. Zelanda<span class="mc-flag">🇳🇿</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <!-- MAR 16 -->
+    <div class="day-lbl">⚽ Martes 16 Jun 2026</div>
+    <div class="mc" data-id="17"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇫🇷</span>Francia</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo I</div></div>
+      <div class="mc-team away">Senegal<span class="mc-flag">🇸🇳</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="18"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇮🇶</span>Irak</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo I</div></div>
+      <div class="mc-team away">Noruega<span class="mc-flag">🇳🇴</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="19"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇦🇷</span>Argentina</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo J</div></div>
+      <div class="mc-team away">Argelia<span class="mc-flag">🇩🇿</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="20"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇦🇹</span>Austria</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo J</div></div>
+      <div class="mc-team away">Jordania<span class="mc-flag">🇯🇴</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <!-- MIÉ 17 -->
+    <div class="day-lbl">⚽ Miércoles 17 Jun 2026</div>
+    <div class="mc" data-id="21"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Inglaterra</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo L</div></div>
+      <div class="mc-team away">Croacia<span class="mc-flag">🇭🇷</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="22"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇵🇹</span>Portugal</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo K</div></div>
+      <div class="mc-team away">RD Congo<span class="mc-flag">🇨🇩</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="23"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇬🇭</span>Ghana</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo L</div></div>
+      <div class="mc-team away">Panamá<span class="mc-flag">🇵🇦</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+    <div class="mc" data-id="24"><div class="mc-top">
+      <div class="mc-team"><span class="mc-flag">🇺🇿</span>Uzbekistán</div>
+      <div class="mc-mid"><div class="mc-btns"><div class="mbtn" data-v="1">1</div><div class="mbtn" data-v="X">X</div><div class="mbtn" data-v="2">2</div></div><div class="mc-info">Grupo K</div></div>
+      <div class="mc-team away">Colombia<span class="mc-flag">🇨🇴</span></div>
+    </div><div class="mc-score"><span class="sc-lbl">Marcador:</span><div class="sc-inputs"><input class="sc-field" type="number" min="0" max="20" placeholder="0"><span class="sc-dash">–</span><input class="sc-field" type="number" min="0" max="20" placeholder="0"></div><span class="sc-hint">opcional · +5 pts si aciertas</span></div></div>
+
+  </div>
+</div>
+
+<hr class="div">
+
+<!-- 5. PREMIOS -->
+<div class="block">
+  <div class="sec-label">Premios de la quiniela</div>
+  <div class="sec-title">El que más sabe,<br>más gana 🏆</div>
+  <div class="prizes-grid">
+
+    <!-- 2do LUGAR — Wok & Wings -->
+    <div class="pcard" style="border-color:rgba(192,192,192,0.25); display:flex; flex-direction:column;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <div>
+          <div class="p-place">🥈 Segundo Lugar</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--gray);letter-spacing:1px;margin-top:2px;">Premio especial</div>
+        </div>
+      </div>
+      <!-- Logo Wok & Wings SVG -->
+      <div style="background:#fff;border-radius:10px;padding:18px 14px;margin-bottom:1rem;display:flex;align-items:center;justify-content:center;min-height:110px;">
+        <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:200px;height:auto;">
+          <!-- WOK -->
+          <text x="8" y="52" font-family="Impact,Arial Black,sans-serif" font-size="48" font-weight="900" fill="#E8001D" letter-spacing="2">WOK</text>
+          <!-- Takeout box icon -->
+          <g transform="translate(148,8)">
+            <rect x="6" y="18" width="26" height="24" rx="2" fill="none" stroke="#1a1a1a" stroke-width="2.2"/>
+            <line x1="6" y1="24" x2="32" y2="24" stroke="#1a1a1a" stroke-width="2"/>
+            <line x1="19" y1="10" x2="14" y2="18" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="19" y1="10" x2="24" y2="18" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="22" y1="7" x2="22" y2="2" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="24" y1="9" x2="26" y2="5" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Wings -->
+            <path d="M0,28 C-8,22 -12,16 -6,12 C-2,10 2,14 6,20" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+            <path d="M0,28 C-6,20 -14,18 -10,12 C-7,8 -2,12 2,18" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+            <path d="M38,28 C46,22 50,16 44,12 C40,10 36,14 32,20" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+            <path d="M38,28 C44,20 52,18 48,12 C45,8 40,12 36,18" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <!-- & -->
+          <text x="10" y="95" font-family="Georgia,serif" font-size="28" font-weight="700" fill="#1a1a1a">&amp;</text>
+          <!-- WINGS -->
+          <text x="38" y="98" font-family="Impact,Arial Black,sans-serif" font-size="44" font-weight="900" fill="#F57C00" letter-spacing="1">WINGS</text>
+        </svg>
+      </div>
+      <div class="p-sub" style="flex:1;">Una cena para celebrar en el restaurante Wok &amp; Wings</div>
+    </div>
+
+    <!-- 1er LUGAR — Monto acumulado -->
+    <div class="pcard feat" style="display:flex;flex-direction:column;">
+      <div style="text-align:center;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <div style="font-size:52px;line-height:1;margin-bottom:10px;">💰</div>
+        <div class="p-place" style="font-size:12px;">Primer Lugar</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:42px;line-height:1;color:var(--white);margin:8px 0 4px;letter-spacing:2px;">Monto<br>Acumulado</div>
+        <div style="display:inline-block;background:rgba(110,224,0,0.12);border:1px solid rgba(110,224,0,0.4);border-radius:4px;padding:6px 16px;margin-top:8px;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1px;color:var(--green);">💵 En efectivo · Garantizado</div>
+      </div>
+      <div class="p-sub" style="margin-top:14px;">Todo el dinero acumulado de la quiniela va para el ganador</div>
+    </div>
+
+    <!-- 3er LUGAR — Innovasport -->
+    <div class="pcard" style="border-color:rgba(205,127,50,0.25); display:flex; flex-direction:column;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <div>
+          <div class="p-place">🥉 Tercer Lugar</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--gray);letter-spacing:1px;margin-top:2px;">Premio especial</div>
+        </div>
+      </div>
+      <!-- Logo Innovasport — imagen original -->
+      <div style="background:#fff;border-radius:10px;padding:16px 14px;margin-bottom:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px;gap:10px;">
+        <img src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/2Q==" alt="Innovasport" style="width:100%;max-width:180px;height:auto;display:block;">
+      </div>
+      <!-- Cupón badge -->
+      <div style="background:linear-gradient(135deg,#003D99,#0066CC);border-radius:8px;padding:12px;text-align:center;margin-bottom:1rem;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:#fff;line-height:1;letter-spacing:2px;">$1,000</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:rgba(255,255,255,0.7);text-transform:uppercase;margin-top:2px;">Pesos en cupón</div>
+      </div>
+      <div class="p-sub" style="flex:1;">Cupón de $1,000 pesos para canjear en cualquier tienda Innovasport</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 6. WHATSAPP -->
+<div class="wa-wrap">
+  <button class="wa-btn" onclick="sendWA()">
+    <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+      <path d="M14 4C8.477 4 4 8.477 4 14c0 1.87.507 3.619 1.393 5.118L4 24l5.025-1.371A9.95 9.95 0 0014 24c5.523 0 10-4.477 10-10S19.523 4 14 4zm4.956 13.978c-.207.582-1.207 1.113-1.647 1.156-.44.043-.45.334-2.837-.593-2.838-1.102-4.614-3.987-4.754-4.172-.14-.184-1.14-1.517-1.14-2.895s.721-2.05.977-2.33c.256-.28.558-.35.744-.35.187 0 .373.002.535.01.172.007.404-.065.633.483.232.555.787 1.916.856 2.055.07.14.116.303.023.487-.093.184-.14.299-.279.46-.14.16-.294.358-.42.48-.14.14-.286.29-.123.569.163.279.725 1.197 1.556 1.937 1.069.953 1.97 1.248 2.25 1.388.279.14.441.116.605-.07.163-.186.698-.814.884-1.093.186-.279.372-.232.628-.14.256.093 1.627.768 1.906.908.279.14.465.21.535.325.07.116.07.672-.136 1.255z" fill="white"/>
+    </svg>
+    Enviar resultados por WhatsApp
+  </button>
+  <div class="wa-note">Se enviará al número oficial de GOLNER</div>
+</div>
+
+<footer>
+  <div class="f-logo"><span class="w">GOL</span><span class="g">NER</span></div>
+  <div class="f-copy">© 2026 GOLNER · Predicciones · Rankings · Premios · Mundial 2026</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const picks = {};
+
+const TOTAL = 24;
+const mdata = [
+  {id:'1', home:'México',          away:'Sudáfrica',   day:'Jue 11 Jun', g:'A'},
+  {id:'2', home:'Corea del Sur',   away:'Chequia',     day:'Jue 11 Jun', g:'A'},
+  {id:'3', home:'Canadá',          away:'Bosnia',      day:'Vie 12 Jun', g:'B'},
+  {id:'4', home:'EE.UU.',          away:'Paraguay',    day:'Vie 12 Jun', g:'D'},
+  {id:'5', home:'Catar',           away:'Suiza',       day:'Sáb 13 Jun', g:'B'},
+  {id:'6', home:'Brasil',          away:'Marruecos',   day:'Sáb 13 Jun', g:'C'},
+  {id:'7', home:'Haití',           away:'Escocia',     day:'Sáb 13 Jun', g:'C'},
+  {id:'8', home:'Australia',       away:'Turquía',     day:'Sáb 13 Jun', g:'D'},
+  {id:'9', home:'Alemania',        away:'Curazao',     day:'Dom 14 Jun', g:'E'},
+  {id:'10',home:'Países Bajos',    away:'Japón',       day:'Dom 14 Jun', g:'F'},
+  {id:'11',home:'Costa de Marfil', away:'Ecuador',     day:'Dom 14 Jun', g:'E'},
+  {id:'12',home:'Suecia',          away:'Túnez',       day:'Dom 14 Jun', g:'F'},
+  {id:'13',home:'España',          away:'Cabo Verde',  day:'Lun 15 Jun', g:'H'},
+  {id:'14',home:'Bélgica',         away:'Egipto',      day:'Lun 15 Jun', g:'G'},
+  {id:'15',home:'Arabia Saudí',    away:'Uruguay',     day:'Lun 15 Jun', g:'H'},
+  {id:'16',home:'Irán',            away:'N. Zelanda',  day:'Lun 15 Jun', g:'G'},
+  {id:'17',home:'Francia',         away:'Senegal',     day:'Mar 16 Jun', g:'I'},
+  {id:'18',home:'Irak',            away:'Noruega',     day:'Mar 16 Jun', g:'I'},
+  {id:'19',home:'Argentina',       away:'Argelia',     day:'Mar 16 Jun', g:'J'},
+  {id:'20',home:'Austria',         away:'Jordania',    day:'Mar 16 Jun', g:'J'},
+  {id:'21',home:'Inglaterra',      away:'Croacia',     day:'Mié 17 Jun', g:'L'},
+  {id:'22',home:'Portugal',        away:'RD Congo',    day:'Mié 17 Jun', g:'K'},
+  {id:'23',home:'Ghana',           away:'Panamá',      day:'Mié 17 Jun', g:'L'},
+  {id:'24',home:'Uzbekistán',      away:'Colombia',    day:'Mié 17 Jun', g:'K'},
+];
+
+/* TABS */
+document.getElementById('gtabs').addEventListener('click', e => {
+  const t = e.target.closest('.gtab'); if(!t) return;
+  const g = t.dataset.g;
+  document.querySelectorAll('.gtab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.gpanel').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  document.querySelector(`[data-p="${g}"]`).classList.add('on');
+});
+
+/* MATCH BUTTONS */
+document.getElementById('matches').addEventListener('click', e => {
+  const btn = e.target.closest('.mbtn'); if(!btn) return;
+  const card = btn.closest('.mc');
+  const id = card.dataset.id;
+  const v = btn.dataset.v;
+  const allBtns = card.querySelectorAll('.mbtn');
+  if(btn.classList.contains('on')){
+    btn.classList.remove('on');
+    delete picks[id];
+    card.classList.remove('picked');
+  } else {
+    allBtns.forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    picks[id] = v;
+    card.classList.add('picked');
+  }
+  updateProg();
+});
+
+function updateProg(){
+  const n = Object.keys(picks).length;
+  document.getElementById('pCount').textContent = n + ' / ' + TOTAL;
+  document.getElementById('pFill').style.width = (n/TOTAL*100)+'%';
+}
+
+function getScore(id){
+  const card = document.querySelector(`.mc[data-id="${id}"]`);
+  if(!card) return null;
+  const f = card.querySelectorAll('.sc-field');
+  const h = f[0].value.trim(), a = f[1].value.trim();
+  if(h!==''&&a!=='') return h+'-'+a;
+  return null;
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3400);
+}
+
+function sendWA(){
+  const id_p  = document.getElementById('fid').value.trim();
+  const nom  = document.getElementById('fnombre').value.trim();
+  const ape  = document.getElementById('fapellido').value.trim();
+  const tel  = document.getElementById('ftel').value.trim();
+
+  let ok = true;
+  ['fid','fnombre','fapellido','ftel'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el.value.trim()){ el.classList.add('err'); ok=false; }
+    else el.classList.remove('err');
+  });
+  if(!ok){ toast('⚠️ Completa todos los campos del registro'); return; }
+
+  const n = Object.keys(picks).length;
+  if(n < TOTAL){ toast(`⚽ Faltan ${TOTAL-n} partido(s) por seleccionar`); return; }
+
+  let msg = `*GOLNER - Quiniela Semana 1*\n`;
+  msg += `Mundial 2026 - 24 partidos - 11 al 17 de Junio\n\n`;
+  msg += `ID Golner: *${id_p}*\n`;
+  msg += `Nombre: *${nom} ${ape}*\n`;
+  msg += `Telefono: ${tel}\n\n`;
+  msg += `----------------------------------\n`;
+  msg += `        MIS PREDICCIONES\n`;
+  msg += `----------------------------------\n`;
+
+  let curDay='';
+  mdata.forEach((m,i)=>{
+    if(m.day!==curDay){ curDay=m.day; msg+=`\n*${m.day}*\n`; }
+    const p = picks[m.id]||'—';
+    const winner = p==='1' ? m.home : p==='2' ? m.away : 'Empate';
+    const card = document.querySelector(`.mc[data-id="${m.id}"]`);
+    const f = card.querySelectorAll('.sc-field');
+    const h = f[0].value !== '' ? f[0].value : '0';
+    const a = f[1].value !== '' ? f[1].value : '0';
+    const sc = `${h}-${a}`;
+    const num = String(i+1).padStart(2,'0');
+    msg += `${num}. ${m.home} vs ${m.away}\n`;
+    msg += `    Gana: *${winner}* | Marcador: *${sc}*\n`;
+  });
+
+  msg += `\n----------------------------------\n`;
+  msg += `Enviado desde GOLNER`;
+
+  window.open(`https://wa.me/525644144620?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+['fid','fnombre','fapellido','ftel'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',function(){ this.classList.remove('err'); });
+});
+</script>
+</body>
+</html>
